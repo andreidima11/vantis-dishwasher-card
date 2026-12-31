@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.1.0
+/* Vantis Dishwasher Card v0.2.0
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.1.0';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.2.0';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -99,7 +99,9 @@ function machine(){
      <rect x="132" y="151" width="32" height="23" rx="4" fill="#566e86" stroke="#9ab4c7"/>
      ${rack(174)}
      <g class="wet">
-      <path d="M15 188Q53 182 96 188T181 188V201H15" fill="#3ecaff" opacity=".7"/>
+      <path class="swell-back" d="M-72 184 ${'q18 -7 36 0t36 0 '.repeat(5)}v20h-360Z" fill="#269df4" fill-opacity=".72" stroke="#7eeaff" stroke-width="1.25"/>
+      <path class="swell-front" d="M0 188 ${'q14 6 28 0t28 0 '.repeat(5)}v16h-280Z" fill="#1ecbe9" fill-opacity=".89" stroke="#bcfaff" stroke-width="1.65"/>
+      <path class="glints" d="M29 192h8m7 0h3m38 -1h11m35 2h7m6 0h2" stroke="#e0ffff" stroke-width="1.7" stroke-linecap="round"/>
       ${repeat(2,j=>`<g class="${j?'lower':'upper'}" transform="translate(0,${j?187:112})"><g class="jets" style="animation-delay:-${j*1.1}s">
        ${repeat(9,i=>`<path d="M${45+i*13} 0 q${(i-4)*5} -${43+i%3*7} ${(i-4)*6} -${48+i%3*6}" fill="none" stroke="url(#stream)" stroke-width="2.4" stroke-linecap="round" class="spray" style="animation-delay:-${i*.13}s"/>`)}
       </g></g>`)}
@@ -209,7 +211,7 @@ function timeData(entities,h){
       theme:themes.includes(profile.theme) ? profile.theme : 'vantis',
       size:sizes.includes(profile.size) ? profile.size : 'medium',
       language:['en','ro'].includes(profile.language) ? profile.language : 'auto',
-      show_title:profile.show_title !== false
+      show_title:profile.show_title !== false, compact:profile.compact===true
     };
   }
   function dishwasherName(h, profile) {
@@ -219,6 +221,10 @@ const captions=['Stage','Machine state','Running','Progress','Remaining','Finish
 const fieldKey=k=>k==='progress'?'entity':k==='progress_percent'?'progress_entity':k+'_entity';
 const fields={},labels={};
 const RO={
+ 'Compact view':'Mod compact','Show only during a cycle':'Afișează doar în timpul ciclului',
+ 'Expand card':'Extinde cardul','Collapse card':'Restrânge cardul',
+ 'Tap the compact card for controls.':'Atinge cardul compact pentru a vedea comenzile.',
+ 'Applies to all profiles. Pauses, delays and alarms stay visible.':'Se aplică tuturor profilurilor. Pauzele, pornirea amânată și alarmele rămân vizibile.',
  'Dishwasher':'Mașină de spălat vase','Edit dishwasher':'Editează mașina','Add dishwasher':'Adaugă mașină','Remove dishwasher':'Elimină mașina',
  'Select a dishwasher entity':'Alege senzorul Progress','Select a dishwasher to save this profile.':'Alege senzorul Progress pentru a salva profilul.',
  'Already added':'Deja adăugată','Card settings':'Setări card',Appearance:'Aspect',Entities:'Entități',Diagnostics:'Diagnostic',Labels:'Etichete',
@@ -479,6 +485,68 @@ function discover(h,c,force=false){
     .stats strong{font-size:min(var(--num),4.6cqw)}
     @container(max-width:350px){.stats strong{font-size:max(13px,4.3cqw)}}
 
+    /* One period of each repeating wave travels across the clipped basin. */
+    .swell-back{animation:backwater 3.6s linear infinite}
+    .swell-front{animation:waterline 2.4s linear infinite}
+    .glints{animation:glint 1.8s ease-in-out infinite alternate}
+    @keyframes backwater{to{transform:translateX(72px)}}
+    @keyframes waterline{to{transform:translateX(-56px)}}
+    @keyframes glint{from{opacity:.4;transform:translateX(-5px)}to{opacity:.95;transform:translateX(6px)}}
+    :host([hidden]){display:none!important}
+    .shrink{padding:0;min-width:36px;min-height:36px;display:grid;place-items:center;flex:none}
+    .shrink svg{transform:rotate(180deg)}
+    .indicators{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+    .indicators .battery{max-width:none}
+    @container(max-width:390px){.indicators:has(.shrink:not([hidden])) .battery span{display:none}}
+    ha-card.compact{padding:10px 17px 10px 11px;border-radius:20px}
+    .compact .front{display:grid;align-items:center;grid-template-columns:clamp(54px,19cqw,76px) minmax(0,1fr);gap:clamp(9px,3.8cqw,18px)}
+    .compact .front::before{content:'';position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse 42% 140% at 11% 60%,var(--glow),transparent 82%)}
+    .compact .scene{height:clamp(66px,23cqw,88px);margin:0;overflow:visible}
+    .compact .floor,.compact .scene:before,.compact header,.compact .summary,
+    .compact .stats,.compact .controls,.compact .progress{display:none}
+    .compact .machine{filter:drop-shadow(0 3px 4px #0004)}
+    .mini-info{min-width:0;position:relative;display:grid;align-items:center;
+      grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:5px}
+    .mini-name{grid-column:1;font-size:clamp(14px,4.25cqw,17px);font-weight:620;letter-spacing:-.025em;line-height:1.28}
+    .mini-name,.mini-stage{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mini-metrics{grid-column:1;display:flex;align-items:center;gap:9px;min-width:0;
+      font-size:clamp(12px,3.45cqw,14px);line-height:1.4;color:var(--sub)}
+    .mini-stage{display:flex;align-items:center;gap:6px;color:var(--signal);font-weight:560}
+    .mini-stage:before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+    .mini-stage span{overflow:hidden;text-overflow:ellipsis}
+    .mini-time{display:flex;align-items:center;gap:5px;flex:none;white-space:nowrap}
+    .mini-time svg{width:14px;height:14px}
+    .mini-value{grid-area:1/2/3/3;color:var(--ink);font-weight:620;letter-spacing:-.045em;
+      font-size:clamp(25px,8cqw,34px);line-height:1.1}
+    .mini-value small{font-size:.57em;letter-spacing:-.01em;color:var(--mint);margin-left:2px}
+    .mini-line{grid-column:1/-1;height:6px;border-radius:8px;background:var(--line);margin-top:7px;position:relative}
+    .mini-line .fill{background:linear-gradient(90deg,#489cff 0%,#66d5ed 60%,#84e5bb 100%)}
+    .mini-line .tip{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;
+      width:8px;height:8px;background:#caffea;box-shadow:0 0 8px #61f5c69e}
+    @media(prefers-reduced-motion:no-preference){.tip{transition:left .4s ease}}
+    .front:is([data-phase=dry],[data-phase=pause]) .mini-line .fill{background:linear-gradient(90deg,#f09656,#ffce85)}
+    .front:is([data-phase=dry],[data-phase=pause]) .tip{background:#ffdfb4;box-shadow:0 0 7px #f6a64f99}
+    .front:is([data-phase=dry],[data-phase=pause]) .mini-value small{color:var(--signal)}
+    :host([data-theme=classic]) .mini-line .fill{background:linear-gradient(90deg,var(--accent),var(--mint))}
+    .mini-open{position:absolute;inset:0;z-index:1;background:transparent;border:0;border-radius:inherit;width:100%;height:100%;padding:0;touch-action:pan-y pinch-zoom}
+    .mini-open:hover{background:#91bdff08}
+    .mini-open:active:not(:disabled){transform:none;background:var(--glow)}
+    @container(max-width:325px){
+      ha-card.compact{padding:9px 12px 9px 8px}
+      .compact .front{gap:9px;grid-template-columns:49px minmax(0,1fr)}
+      .mini-info{column-gap:4px;row-gap:4px}
+      .mini-metrics{gap:7px}.mini-name{font-size:13px}
+      .mini-value{font-size:23px}.mini-line{margin-top:5px;height:5px}
+    }
+    @container(max-width:280px){
+      .mini-metrics{grid-column:1/-1}.mini-value{grid-row:1;font-size:19px}
+      .mini-name{font-size:12px}.mini-time svg{display:none}
+    }
+    @container(max-width:215px){
+      .compact .front{grid-template-columns:1fr}.compact .scene{display:none}
+    }
+
 `;
 class VantisDishwasherCard extends HTMLElement {
   static getConfigElement(){return document.createElement('vantis-dishwasher-editor');}
@@ -486,7 +554,22 @@ class VantisDishwasherCard extends HTMLElement {
     const hits=Object.keys(h?.states||{}).filter(id=>/^sensor\..*(dishwasher|spalat_vase).*_(progress|job_state)$/.test(id));
     return hits.length===1?{entity:hits[0]}:{};
   }
-  getCardSize(){return Math.ceil((this.offsetHeight||400)/50);}
+  getCardSize(){return this.hidden?0:Math.ceil((this.offsetHeight||(this.isMini?100:400))/50);}
+  get isMini(){return this.config?.compact===true&&!this.expanded;}
+  get connectedWhileHidden(){return true;}
+  get preview(){return !!this._preview;}
+  set preview(v){this._preview=!!v;this.refresh(true);}
+  showCard(visible){
+    if(!!this.hidden===!visible)return;
+    this.hidden=!visible;
+    this.dispatchEvent(new CustomEvent('card-visibility-changed',{detail:{value:visible},bubbles:true,composed:true}));
+  }
+  toggleView(open){
+    if(!this.config.compact)return;
+    this.expanded=open;
+    this.refresh(true);
+    this.q(open?'.shrink':'.mini-open').focus({preventScroll:true});
+  }
   getGridOptions(){return {columns:12,rows:'auto'};}
   setConfig(c){
     if(c.dishwashers!=null && !Array.isArray(c.dishwashers))throw Error('dishwashers must be a list');
@@ -494,12 +577,14 @@ class VantisDishwasherCard extends HTMLElement {
     if(list.some(p=>!/^sensor\.\w+$/.test(p?.entity)))throw Error('Select a Progress sensor');
     if(new Set(list.map(p=>p.entity)).size!==list.length)throw Error('Duplicate dishwasher');
     if(!list.length)list.push(c);
+    this.activeOnly=c.active_only===true;
     this.profiles=list.map(p=>({...appearance(c),...p}));
     this.activate(Math.max(0,list.findIndex(p=>p.entity===this.config?.entity)));
   }
   activate(index){
     if(this.shadowRoot)this.closeMenu();
     clearTimeout(this._errorTimer);
+    this.expanded=false;
     this._index=index;
     this.config=this.profiles[index];
     const {theme,size}=appearance(this.config);
@@ -531,8 +616,18 @@ class VantisDishwasherCard extends HTMLElement {
     this.shadowRoot.innerHTML=`<style>${css}</style><div class="deck"><ha-card>
     <div class="front">
       <header><div><h2></h2><div class="status" role="status"></div></div>
-        <div class="battery"><i style="display:flex" hidden>${icon('lock')}</i>${icon('link')}<span></span></div></header>
+        <div class="indicators"><div class="battery"><i style="display:flex" hidden>${icon('lock')}</i>${icon('link')}<span></span></div>
+        <button class="shrink" hidden>${icon('down')}</button></div></header>
       <div class="scene"><div class="floor"><div class="grid"></div></div>${machine()}</div>
+      <div class="mini-info" hidden>
+        <div class="mini-name"></div>
+        <div class="mini-metrics"><span class="mini-stage"><span></span></span>
+          <span class="mini-time">${icon('clock')}<span></span></span>
+        </div>
+        <div class="mini-value"><span></span><small>%</small></div>
+        <div class="mini-line" aria-hidden="true"><div class="fill"></div><i class="tip"></i></div>
+      </div>
+      <button class="mini-open" type="button" aria-expanded="false" hidden></button>
       <div class="summary"></div>
       <div class="stats"></div>
       <div class="progress"><div class="progress-heading"><span></span><strong></strong></div>
@@ -556,6 +651,8 @@ class VantisDishwasherCard extends HTMLElement {
     <p class="error-text" role="alert"></p>
     </ha-card><nav class="dishwasher-nav" hidden></nav></div>`;
     this.bindNavigation();
+    this.q('.mini-open').onclick=()=>this.toggleView(true);
+    this.q('.shrink').onclick=()=>this.toggleView(false);
     this.q('.settings').onclick=()=>this.settings(true);
     this.q('.close').onclick=()=>this.settings(false);
     this.q('.program').onclick=()=>this.tab('program');
@@ -573,6 +670,7 @@ class VantisDishwasherCard extends HTMLElement {
         if(this._trigger)this.closeMenu(true);
         else if(this.asking)this.dismiss();
         else if(!this.q('.panel').hidden)this.settings(false);
+        else if(this.expanded)this.toggleView(false);
       }
     };
   }
@@ -583,9 +681,36 @@ class VantisDishwasherCard extends HTMLElement {
     const h=this._hass,c=this.config;
     if(!h?.states||!c)return;
     const change=!this.ids||this.registry!==h.entities||this.last===null;
-    if(change){this.registry=h.entities;this.ids=discover(h,c);}
+    if(change){
+      this.registry=h.entities;
+      this.ids=discover(h,c);
+      this._otherIds=new Map();
+    }
     const entities={},s={};
     for(const k of keys){entities[k]=h.states[this.ids[k]];s[k]=entities[k]?.state;}
+    // Keep receiving HA updates while collapsed, including the first state of the next cycle.
+    const filtering=this.activeOnly&&!this.preview&&!!c.entity;
+    const running=v=>active.includes(v)||v==='pause'||v==='error';
+    const visible=!filtering||running(phase(s));
+    if(filtering&&!visible&&this.profiles.length>1){
+      // Another active machine can wake the card even when the current profile hasn't changed.
+      const next=this.profiles.findIndex((profile,i)=>{
+        if(i===this._index)return false;
+        if(!this._otherIds.has(i))this._otherIds.set(i,discover(h,profile));
+        const ids=this._otherIds.get(i);
+        return running(phase(Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,h.states[id]?.state]))));
+      });
+      if(next>=0){
+        if(this.pending&&this.ids[this.pending.key]===this.pending.id&&this.pending.key==='stop'&&
+           ['idle','off','done'].includes(phase(s)))this.complete(this.pending);
+        this.activate(next);return;
+      }
+    }
+    if(!visible){
+      this.expanded=false;
+      if(!this.q('.panel').hidden)this.settings(false);
+    }
+    this.showCard(visible);
     const locale=language(h,c);
     if(!change&&!force&&locale===this.locale&&keys.every(k=>this.last[k]===entities[k]))return;
     this.locale=locale;this.last=entities;this.s=s;
@@ -630,7 +755,25 @@ class VantisDishwasherCard extends HTMLElement {
     q('.progress-heading strong').textContent=pct+'%';
     q('.track').setAttribute('aria-label',this.label('progress_percent'));
     q('.track').setAttribute('aria-valuenow',String(pct??0));
-    q('.fill').style.width=(pct??0)+'%';
+    q('.progress .fill').style.width=(pct??0)+'%';
+    const mini=this.isMini, hasPct=!q('.progress').hidden;
+    q('ha-card').classList.toggle('compact',mini);
+    q('.mini-open').hidden=q('.mini-info').hidden=!mini;
+    q('.shrink').hidden=!this.expanded;
+    this.caption('.shrink',tr('Collapse card'));
+    if(mini){
+      const name=q('h2').textContent;
+      q('.mini-name').textContent=name;
+      q('.mini-name').hidden=c.show_title===false;
+      q('.mini-stage span').textContent=status;
+      q('.mini-time').hidden=!duration;
+      q('.mini-time span').textContent=duration||'';
+      q('.mini-value').hidden=q('.mini-line').hidden=!hasPct;
+      q('.mini-value span').textContent=hasPct?String(pct):'';
+      q('.mini-line .fill').style.width=q('.tip').style.left=(hasPct?pct:0)+'%';
+      q('.tip').hidden=!hasPct||pct===0;
+      this.caption('.mini-open',[name,status,hasPct?pct+'%':'',duration?this.label('completion_time')+' '+duration:'',tr('Expand card')].filter(Boolean).join(' · '));
+    }
     this.caption('.settings',tr('Settings'));this.caption('.close',tr('Close'));
     const action=live?'pause':'start';
     if(q('.main').dataset.action!==action){q('.main').innerHTML=icon(action);q('.main').dataset.action=action;}
@@ -1073,6 +1216,18 @@ class VantisDishwasherCard extends HTMLElement {
       };
       if (this.section === 'appearance') {
         panel.append(field('name','Title'));
+        const compactSwitch=(key,caption,help,cardWide=false)=>{
+          const row=el('label','switch',t(caption)), sw=el('ha-switch');
+          sw.checked=cardWide?!!this.base[key]:!!editing[key];
+          sw.addEventListener('change',()=>{
+            if(cardWide){this.base[key]=sw.checked;this.save();}
+            else this.emit(key,sw.checked);
+          });
+          row.append(sw);
+          panel.append(row,el('small','match-note',t(help)));
+        };
+        compactSwitch('compact','Compact view','Tap the compact card for controls.');
+        compactSwitch('active_only','Show only during a cycle','Applies to all profiles. Pauses, delays and alarms stay visible.',true);
         const label = el('label','switch',t('Show title'));
         const toggle = el('ha-switch');
         toggle.checked = editing.show_title !== false;
@@ -1149,6 +1304,6 @@ class VantisDishwasherCard extends HTMLElement {
   if (!customElements.get(TYPE)) customElements.define(TYPE,VantisDishwasherCard);
   window.customCards = window.customCards || [];
   if (!window.customCards.some(card => card.type === TYPE)) window.customCards.push({
-    type:TYPE, name:'Vantis Dishwasher Card', description:'Animated dishwasher controls and diagnostics · v'+VERSION
+    type:TYPE, name:'Vantis Dishwasher Card', description:'Animated dishwasher with compact cycle tracking and full controls · v'+VERSION
   });
 })();

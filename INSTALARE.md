@@ -1,9 +1,34 @@
-# Vantis Dishwasher Card • v0.1.0
+# Vantis Dishwasher Card • v0.2.0
+
+## Actualizare prin HACS
+
+În HACS, deschide **Vantis Dishwasher Card** și instalează actualizarea. Dacă versiunea veche apare încă, folosește **⋮ → Redownload** și reîncarcă pagina. Verifică în editor că apare v0.2.0.
+
+La prima instalare, în **HACS → ⋮ → Custom repositories**, adaugă `https://github.com/andreidima11/vantis-dishwasher-card` la categoria **Dashboard**. Descarcă apoi cardul și reîncarcă pagina.
+
+## Cardul compact pe prima pagină
+
+![Exemplu de spălare la 44%](compact.gif)
+
+1. Copiază cardul configurat pe prima pagină. Astfel păstrezi identificatorii entităților și poți lăsa cardul original în format complet.
+2. În editorul copiei, deschide **Aspect** și activează **Mod compact**.
+3. Activează **Afișează doar în timpul ciclului**. Lasă înălțimea cardului pe automat.
+
+Dacă editezi direct YAML, adaugă aceste două linii în configurația existentă.
+
+```yaml
+compact: true
+active_only: true
+```
+
+Atinge cardul pentru comenzile complete. Săgeata în sus îl restrânge. În timpul spălării și clătirii, două valuri se deplasează în sensuri opuse pe fundul cuvei.
+
+Cardul rămâne vizibil în pauză, la pornire amânată și la alarmă. Se ascunde la finalizare, în repaus, la oprire sau când mașina este indisponibilă. Îl poți vedea în editor și când este ascuns pe panou. Ca să vezi animația de finalizare, lasă dezactivată afișarea doar în timpul ciclului.
 
 ## Instalare manuală
 
 1. Copiază doar fișierul JS din rădăcina proiectului în `/config/www/`. Dacă tocmai ai creat directorul www, repornește Home Assistant.
-2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.1.0` ca **Modul JavaScript**. Reîncarcă pagina.
+2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.2.0` ca **Modul JavaScript**. Reîncarcă pagina.
 3. Editează panoul și adaugă **Vantis Dishwasher Card**. La primul câmp alege **Progress**, senzorul care în captură arată „Washing”.
 4. În **Entități**, apasă **Completează de pe dispozitiv**. Verifică asocierile de aici și din **Diagnostic**. Dacă un câmp lipsește, alege manual entitatea aferentă. Cardul caută doar potriviri unice pe același dispozitiv.
 5. În **Aspect**, poți activa **Doar afișare** cât timp verifici datele. Pentru comenzi, dezactivează opțiunea după verificare. Schimbarea senzorului principal în editor șterge asocierile manuale ale profilului.

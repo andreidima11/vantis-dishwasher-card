@@ -1,19 +1,48 @@
 # Vantis Dishwasher Card
 
-An animated Home Assistant dishwasher card. Version 0.1.0 uses a self-contained JavaScript module and inline SVG. The controls and editor follow [Vantis Vacuum Card](https://github.com/andreidima11/vantis-vacuum-card). [Instalare în română](INSTALARE.md)
+Track your dishwasher from a Home Assistant dashboard. The compact view shows the current stage, remaining time and percentage next to an animated dishwasher. Tap it to open the full controls without starting or stopping a cycle.
 
-![Illustration of the four washing stages](dishwasher.gif)
+![Compact view showing a dishwasher washing at 44 percent with 1 hour and 3 minutes left](compact.gif)
 
-The cutaway reveals two racks, glasses, mugs, plates and cutlery. Spray, bubbles, rinsing, steam and clean dishes follow the stage sensor. The selected wash zone limits the spray to the relevant rack when recognized. The door is illustrative. The animation does not report a physical door state.
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.2.0**
 
-## HACS
+## Install with HACS
 
-In HACS open **Custom repositories**, add `https://github.com/andreidima11/vantis-dishwasher-card` as **Dashboard**, then download Vantis Dishwasher Card and refresh your dashboard.
+1. In HACS, open **⋮ → Custom repositories**.
+2. Enter `https://github.com/andreidima11/vantis-dishwasher-card` and choose **Dashboard**.
+3. Download **Vantis Dishwasher Card** and refresh your browser.
+4. Add the card to your dashboard. Select **Progress**, the sensor with a stage such as `washing`. The numeric **Progress percent** sensor goes in **Entities → Progress**.
+5. Check the detected entities, including the program and remaining time. Use **Read only** if you only want to monitor the appliance.
+
+## A compact card for your home screen
+
+In **Appearance**, turn on **Compact view**. Then enable **Show only during a cycle** if you want the card to disappear between runs. Both options are off by default, so existing dashboards keep their layout.
+
+```yaml
+type: custom:vantis-dishwasher-card
+entity: sensor.kitchen_dishwasher_progress
+compact: true
+active_only: true
+```
+
+Replace the example ID with your stage sensor. If you already have a working card, copy it to your home screen and add just the last two lines.
+
+- Tap anywhere on the compact card to expand it. Use the up arrow or Escape to collapse it. The selected size controls the full view.
+- Active-only visibility keeps pauses, delayed starts and alarms visible. The card hides when idle, off, finished or unavailable. The editor preview stays visible for configuration. With several profiles, an active dishwasher can bring the card back.
+- Missing time or percentage readings are omitted. The progress bar uses the reported percentage. Its moving highlight does not estimate progress.
+
+## Animated wash stages
+
+![Illustration of the wash, rinse, dry and finished stages](dishwasher.gif)
+
+Two waves move across the bottom of the tub while the dishwasher washes or rinses. Jets follow the selected wash zone when recognized. Bubbles appear during washing, steam rises during drying and the clean dishes sparkle when finished. To see the finished state, leave active-only visibility off. The door is illustrative and does not report a physical door position.
+
+Both previews use sample readings. The card runs as a single JavaScript module with inline SVG. No external images or additional dashboard plugins are required.
 
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.1.0` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.2.0` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
@@ -91,7 +120,7 @@ The program menu uses actual select options. Change wash settings while idle. Th
 
 ### Multiple dishwashers
 
-Select **+ Add** in the editor. Swipe on the card or choose a name below it. Each extra profile inherits the top-level theme, language, title visibility and size unless overridden. Check read-only mode on each profile.
+Select **+ Add** in the editor. Swipe on the expanded card or choose a name below it. Each extra profile inherits the top-level theme, language, title visibility, compact view and size unless overridden. Check read-only mode on each profile.
 
 ```yaml
 type: custom:vantis-dishwasher-card
@@ -102,5 +131,11 @@ dishwashers:
     name: Upstairs
     language: ro
 ```
+
+## Changes in v0.2.0
+
+- Added the compact layout, tap to expand and optional cycle-based visibility.
+- Animated the water line and reflections in both views. The animation respects reduced motion.
+- Added English and Romanian editor controls. Existing configurations retain the full view.
 
 Based on the MIT-licensed Vantis Vacuum Card v1.0.1 by andreidima11. See [LICENSE](LICENSE).
