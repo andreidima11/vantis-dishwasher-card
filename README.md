@@ -6,7 +6,7 @@ Developed on a **Samsung dishwasher using LocalThings**, the card also works wit
 
 ![Vantis, Classic and Noctis in full and compact views](themes.png)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.0**
+**[Romanian installation guide](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.0**
 
 ## Gallery
 
@@ -45,6 +45,7 @@ In **Appearance**, turn on **Compact view**. Then enable **Show only during a cy
 ```yaml
 type: custom:vantis-dishwasher-card
 entity: sensor.kitchen_dishwasher_progress
+language: en
 compact: true
 active_only: true
 ```
@@ -80,11 +81,12 @@ The card looks for unique matches by ID suffix, translation key or original name
 
 ## Configuration
 
-Minimal example with a fictional ID. Replace all example IDs with your own.
+English example with a fictional ID. Replace all example IDs with your own.
 
 ```yaml
 type: custom:vantis-dishwasher-card
 entity: sensor.kitchen_dishwasher_progress
+language: en
 ```
 
 Full example with optional settings and entity overrides
@@ -96,7 +98,7 @@ name: Kitchen
 show_title: true
 size: medium
 theme: vantis
-language: auto
+language: en
 auto_detect: true
 animations: true
 read_only: false
@@ -159,14 +161,15 @@ Select **+ Add** in the editor. Swipe on the expanded card or choose a name belo
 ```yaml
 type: custom:vantis-dishwasher-card
 entity: sensor.downstairs_progress
+language: en
 name: Downstairs
 dishwashers:
   - entity: sensor.upstairs_progress
     name: Upstairs
-    language: ro
+    language: en
 ```
 
-## Customize Diagnostics in v0.4.0
+## Customize Diagnostics
 
 Open **Edit card → Diagnostics → Visible in Diagnostics**. Each dishwasher has its own settings. Turn off individual control status rows and readings, or use **Hide all** and enable just the readings you want. If no visible rows remain, the card hides the Diagnostics tab. **Show all** restores the rows.
 
