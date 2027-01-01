@@ -4,7 +4,7 @@ Track your dishwasher from a Home Assistant dashboard. The compact view shows th
 
 ![Compact view showing a dishwasher washing at 44 percent with 1 hour and 3 minutes left](compact.gif)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.2.0**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.2.1**
 
 ## Install with HACS
 
@@ -28,7 +28,7 @@ active_only: true
 Replace the example ID with your stage sensor. If you already have a working card, copy it to your home screen and add just the last two lines.
 
 - Tap anywhere on the compact card to expand it. Use the up arrow or Escape to collapse it. The selected size controls the full view.
-- Active-only visibility keeps pauses, delayed starts and alarms visible. The card hides when idle, off, finished or unavailable. The editor preview stays visible for configuration. With several profiles, an active dishwasher can bring the card back.
+- Active-only visibility keeps pauses, delayed starts, an open door and alarms visible. The card hides when idle, off, finished or unavailable. The editor preview stays visible for configuration. With several profiles, an active dishwasher can bring the card back.
 - Missing time or percentage readings are omitted. The progress bar uses the reported percentage. Its moving highlight does not estimate progress.
 
 ## Animated wash stages
@@ -39,10 +39,16 @@ Two waves move across the bottom of the tub while the dishwasher washes or rinse
 
 Both previews use sample readings. The card runs as a single JavaScript module with inline SVG. No external images or additional dashboard plugins are required.
 
+## Door status
+
+<img src="door.png" width="260" alt="The open door reveals the lower rack and detergent compartment">
+
+The Samsung code `DoorA_Opened` displays **Door open** in both layouts. The door folds down, the spray stops and Start stays disabled. A pending start confirmation is dismissed. When the signal clears, the card follows the reported cycle without sending a command. Other alarm codes still appear as alerts.
+
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.2.0` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.2.1` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
@@ -114,9 +120,13 @@ Use **Appearance**, **Entities**, **Diagnostics** and **Labels**. Clear a custom
 
 ### Controls and readings
 
-Start, resume, stop and power request confirmation. Pause is immediate. A pending command waits up to 12 seconds for an updated state. Resume uses the configured Start button. The integration must support this. When configured, Smart Control must be connected and child lock must be off to send commands. Controls also depend on device state and Home Assistant permissions.
+Start, resume, stop and power request confirmation. Pause is immediate. A pending command waits up to 12 seconds for an updated state. Resume uses the configured Start button. The integration must support this. Start and resume require a closed door, a suitable machine state and confirmation from any assigned Smart Control and child lock sensors. An active child lock, editor preview or read-only mode prevents all commands.
 
-The program menu uses actual select options. Change wash settings while idle. The diagnostics tab displays reported counters and filter data. Water and energy are displayed as reported, without calculating per-cycle consumption. The time fields accept ISO timestamps and numeric durations in minutes, seconds or hours. An end timestamp takes precedence while running. The progress bar is hidden for missing or invalid values.
+The card checks each switch, selector and number independently. Smart Control no longer disables the whole panel. During a cycle, Pause and Stop depend on their respective buttons. Home Assistant and the appliance may still reject an action, including changing the program during a wash.
+
+Open **Settings → Diagnostics → Control status** to check the entity and reason for each disabled main button. **Settings → Controls** shows why individual options are unavailable.
+
+The program menu uses actual select options. For best results, select the program before starting. The diagnostics tab displays reported counters and filter data. Water and energy are displayed as reported, without calculating per-cycle consumption. The time fields accept ISO timestamps and numeric durations in minutes, seconds or hours. An end timestamp takes precedence while running. The progress bar is hidden for missing or invalid values.
 
 ### Multiple dishwashers
 
@@ -131,6 +141,12 @@ dishwashers:
     name: Upstairs
     language: ro
 ```
+
+## Changes in v0.2.1
+
+- Separate door-open notifications from faults and show the open door on the appliance.
+- Evaluate each control separately and report why a command is unavailable.
+- Keep Start and Resume disabled when the door is open.
 
 ## Changes in v0.2.0
 
