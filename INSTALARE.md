@@ -1,10 +1,19 @@
-# Vantis Dishwasher Card • v0.2.1
+# Vantis Dishwasher Card • v0.3.0
 
 ## Actualizare prin HACS
 
-În HACS, deschide **Vantis Dishwasher Card** și instalează actualizarea. Dacă versiunea veche apare încă, folosește **⋮ → Redownload** și reîncarcă pagina. Verifică în editor că apare v0.2.1.
+În HACS, deschide **Vantis Dishwasher Card** și instalează actualizarea. Dacă versiunea veche apare încă, folosește **⋮ → Redownload** și reîncarcă pagina. Verifică în editor că apare v0.3.0.
 
 La prima instalare, în **HACS → ⋮ → Custom repositories**, adaugă `https://github.com/andreidima11/vantis-dishwasher-card` la categoria **Dashboard**. Descarcă apoi cardul și reîncarcă pagina.
+
+## Ce se schimbă în v0.3.0
+
+- **Blocare copii.** Pentru senzorii LocalThings cu clasa `lock`, Home Assistant folosește `on` pentru „Descuiată” și `off` pentru „Încuiată”. Cardul folosește acum aceeași interpretare. Poți verifica entitatea, clasa și valoarea în **Setări → Diagnostic**.
+- **Pornire întârziată.** În **Setări → Comenzi**, trage glisorul și urmărește valoarea din dreapta. Cardul trimite valoarea când eliberezi glisorul. Limitele, pasul și unitatea vin de la entitatea **Delay start**.
+- **Program și zonă de spălare.** Cardul folosește denumirile programelor disponibile în Home Assistant. Jeturile urmăresc coșul selectat.
+- **Spălare și clătire.** În ambele moduri, spuma și bulele apar doar la spălare. La clătire se văd jeturi mai rapide și valuri de apă limpede.
+
+Poți păstra configurația YAML existentă.
 
 ## Ușă deschisă și comenzi inactive
 
@@ -36,7 +45,7 @@ Cardul rămâne vizibil în pauză, la pornire amânată, cu ușa deschisă și 
 ## Instalare manuală
 
 1. Copiază doar fișierul JS din rădăcina proiectului în `/config/www/`. Dacă tocmai ai creat directorul www, repornește Home Assistant.
-2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.2.1` ca **Modul JavaScript**. Reîncarcă pagina.
+2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.3.0` ca **Modul JavaScript**. Reîncarcă pagina.
 3. Editează panoul și adaugă **Vantis Dishwasher Card**. La primul câmp alege **Progress**, senzorul care în captură arată „Washing”.
 4. În **Entități**, apasă **Completează de pe dispozitiv**. Verifică asocierile de aici și din **Diagnostic**. Dacă un câmp lipsește, alege manual entitatea aferentă. Cardul caută doar potriviri unice pe același dispozitiv.
 5. În **Aspect**, poți activa **Doar afișare** cât timp verifici datele. Pentru comenzi, dezactivează opțiunea după verificare. Schimbarea senzorului principal în editor șterge asocierile manuale ale profilului.

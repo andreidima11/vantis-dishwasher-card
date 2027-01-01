@@ -4,7 +4,7 @@ Track your dishwasher from a Home Assistant dashboard. The compact view shows th
 
 ![Compact view showing a dishwasher washing at 44 percent with 1 hour and 3 minutes left](compact.gif)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.2.1**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.3.0**
 
 ## Install with HACS
 
@@ -35,7 +35,7 @@ Replace the example ID with your stage sensor. If you already have a working car
 
 ![Illustration of the wash, rinse, dry and finished stages](dishwasher.gif)
 
-Two waves move across the bottom of the tub while the dishwasher washes or rinses. Jets follow the selected wash zone when recognized. Bubbles appear during washing, steam rises during drying and the clean dishes sparkle when finished. To see the finished state, leave active-only visibility off. The door is illustrative and does not report a physical door position.
+Two waves move across the bottom of the tub while the dishwasher washes or rinses. Jets follow the selected wash zone when recognized. During washing, bubbles rise from a moving layer of foam. Rinsing clears the foam and leaves faster water jets. Steam rises during drying and the clean dishes sparkle when finished. To see the finished state, leave active-only visibility off. The door is illustrative and does not report a physical door position.
 
 Both previews use sample readings. The card runs as a single JavaScript module with inline SVG. No external images or additional dashboard plugins are required.
 
@@ -48,7 +48,7 @@ The Samsung code `DoorA_Opened` displays **Door open** in both layouts. The door
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.2.1` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.3.0` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
@@ -141,6 +141,15 @@ dishwashers:
     name: Upstairs
     language: ro
 ```
+
+## Changes in v0.3.0
+
+- Fixed controls that appeared locked on LocalThings dishwashers. When the child lock sensor has the Home Assistant [lock device class](https://www.home-assistant.io/integrations/binary_sensor/#device-class), `on` means unlocked and `off` means locked. Plain child lock flags keep their existing behavior. Diagnostics now include the device class and raw state.
+- Drag **Settings → Controls → Delay start** to choose a delay. The slider follows the number entity’s limits, step and unit. The value updates while dragging and sends once on release.
+- Use Home Assistant’s program labels for model-specific codes. The selected rack also controls which jets run.
+- Added moving foam and rising soap bubbles to the wash stage in both layouts. The rinse stage uses clear water.
+
+Existing configurations work without YAML changes. Update in HACS and refresh the dashboard. Check the version next to **Settings**.
 
 ## Changes in v0.2.1
 

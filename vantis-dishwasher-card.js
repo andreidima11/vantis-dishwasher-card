@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.2.1
+/* Vantis Dishwasher Card v0.3.0
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.2.1';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.3.0';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -61,6 +61,10 @@ function machine(){
   const star = (x,y,s,i)=>`<g transform="translate(${x},${y}) scale(${s})"><path class="twinkle" style="animation-delay:-${i*.47}s" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#fff"/></g>`;
   return `<svg class="machine" viewBox="0 0 196 237" aria-hidden="true">
    <defs>
+    <radialGradient id="soap" cx=".41" cy=".35" r=".66">
+      <stop stop-color="#f0fcff" stop-opacity=".12"/><stop offset=".62" stop-color="#38caff" stop-opacity=".35"/>
+      <stop offset=".84" stop-color="#94f9ff" stop-opacity=".8"/><stop offset="1" stop-color="#a7baff"/>
+    </radialGradient>
     <linearGradient id="steel"><stop stop-color="#8597a8"/><stop offset=".04" stop-color="#e4ecf1"/><stop offset=".29" stop-color="#f8fcff"/><stop offset=".62" stop-color="#b5c5d2"/><stop offset=".89" stop-color="#e2ebf1"/><stop offset="1" stop-color="#8798aa"/></linearGradient>
     <linearGradient id="wire"><stop stop-color="#86a8b8"/><stop offset=".5" stop-color="#ebf8ff"/><stop offset="1" stop-color="#839cae"/></linearGradient>
     <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#f2fbff"/><stop offset=".45" stop-color="#869caa"/><stop offset="1" stop-color="#354758"/></linearGradient>
@@ -106,7 +110,18 @@ function machine(){
       ${repeat(2,j=>`<g class="${j?'lower':'upper'}" transform="translate(0,${j?187:112})"><g class="jets" style="animation-delay:-${j*1.1}s">
        ${repeat(9,i=>`<path d="M${45+i*13} 0 q${(i-4)*5} -${43+i%3*7} ${(i-4)*6} -${48+i%3*6}" fill="none" stroke="url(#stream)" stroke-width="2.4" stroke-linecap="round" class="spray" style="animation-delay:-${i*.13}s"/>`)}
       </g></g>`)}
-      ${repeat(27,i=>`<circle class="bubble" cx="${29+i*47%139}" cy="${104+i*23%89}" r="${1+i%4*.7}" stroke="#c5ffff" fill="#6cecff" fill-opacity=".4" style="animation-delay:-${i*.27}s;animation-duration:${1.5+i%6*.31}s"/>`)}
+      <g class="suds">
+       <g class="foam">${repeat(32,i=>`<circle cx="${23+i*4.85}" cy="${184+Math.sin(i*.62)*2.6-i%3}" r="${2.6+i*7%5*.72}" fill="#b7f5ff" fill-opacity=".72" stroke="#f3ffff" stroke-width=".8"/>`)}</g>
+       ${repeat(19,i=>`<g transform="translate(${32+i*51%131} ${i%3===0?112:181})">
+         <g class="bubble" style="animation-delay:-${(i*.83).toFixed(2)}s;animation-duration:${(2.1+i%6*.33).toFixed(2)}s">
+           <g transform="scale(${.55+(i*3%7)*.135})">
+             <circle r="5.6" fill="url(#soap)" stroke="#d6ffff" stroke-width=".85"/>
+             <path d="M-3.8 -.9Q-3.2 -3.4 -.8 -3.9" fill="none" stroke="#fff" stroke-width="1.45" stroke-linecap="round"/>
+             <circle cx="2.8" cy="2.3" r=".85" fill="#ecffff"/>
+           </g>
+         </g>
+       </g>`)}
+      </g>
      </g>
      <g class="hot">${repeat(5,i=>`<path class="steam" d="M${45+i*26} 184q-10 -12 0-25t0-25t0-25t0-25t0-25" stroke="#ffe8c7" stroke-width="5" stroke-linecap="round" fill="none" style="animation-delay:-${i*.71}s"/>`)}</g>
      <path d="M20 171 95 46H130L40 196H20M54 196 144 46H154L64 196" opacity=".08" fill="#eaffff"/>
@@ -156,8 +171,13 @@ const valid = s=>s!=null && !['','unknown','unavailable','undefined','necunoscut
 const yes = s=>['on','true','1','active','run','running','connected','locked','ruleaza','conectat'].includes(norm(s));
 const doorCode=v=>/^(dooraopened|dooraopen|dooropened|dooropen)$/.test(norm(v));
 const noAlarm=v=>!valid(v)||['none','noalarm','noerror','normal','ok','clear','0','00','off','null','false'].includes(norm(v));
-const lockState=v=>['off','unlocked','false','0','disabled','descuiata','deblocat','dezactivat'].includes(norm(v))?'off':
+// A binary_sensor with device_class lock reports ON when UNLOCKED.
+// Keep the usual "on = child lock engaged" for plain child-lock flags.
+const lockState=(v,deviceClass)=>{
+  if(deviceClass==='lock' && ['on','off'].includes(norm(v)))return norm(v)==='on'?'off':'on';
+  return ['off','unlocked','false','0','disabled','descuiata','deblocat','dezactivat'].includes(norm(v))?'off':
   ['on','locked','true','1','enabled','incuiata','blocat','activat'].includes(norm(v))?'on':'unknown';
+};
 const remoteReady=v=>yes(v)||['enabled','available','ready'].includes(norm(v));
 const number = s=>valid(s) && Number.isFinite(Number(String(s).replace(',','.')))? Number(String(s).replace(',','.')):null;
 const names={delicate:'Delicat',delicates:'Delicat',auto:'Automat',automatic:'Automat',intensive:'Intensiv',heavy:'Intensiv',express:'Rapid',quick:'Rapid',normal:'Normal',eco:'Eco',ready:'Pregătită',bothracks:'Ambele coșuri',upperrack:'Coșul superior',lowerrack:'Coșul inferior',both:'Ambele coșuri',upper:'Coșul superior',lower:'Coșul inferior',rinse:'Clătire',prewash:'Prespălare',selfclean:'Autocurățare'};
@@ -473,13 +493,22 @@ function discover(h,c,force=false){
 .jets{animation:move 2s ease-in-out infinite alternate}
 .spray{stroke-dasharray:12 6 3 6;animation:jet .58s linear infinite}
 [data-phase=rinse] .spray{stroke-dasharray:20 7;animation-duration:.3s}
-[data-phase=rinse] .bubble{display:none}
+.suds{display:none}
+[data-phase=wash] .suds{display:block}
+.foam{animation:foam 2.4s ease-in-out infinite alternate}
+@keyframes foam{from{transform:translate(-3px,1.8px)}to{transform:translate(3px,-1.8px)}}
 .bubble{animation:bubble 2.4s linear infinite}
 .steam{stroke-dasharray:28 45;animation:heat 3s ease-in-out infinite}
 .twinkle{transform-origin:0 0;animation:sparkle 2.7s ease-in-out infinite}
 @keyframes jet{to{stroke-dashoffset:-54}}
 @keyframes move{from{transform:translateX(-11px)}to{transform:translateX(11px)}}
-@keyframes bubble{0%{opacity:0;transform:translateY(4px)}25%,72%{opacity:1}100%{opacity:0;transform:translate(5px,-57px)}}
+@keyframes bubble{
+  0%{opacity:0;transform:translate(0,3px) scale(.25)}
+  15%{opacity:.96;transform:translate(-3px,-7px) scale(.78)}
+  48%{transform:translate(4px,-29px) scale(.94)}
+  86%{opacity:.96;transform:translate(-2px,-54px) scale(1)}
+  100%{opacity:0;transform:translate(1px,-62px) scale(1.35)}
+}
 @keyframes heat{0%{stroke-dashoffset:73;opacity:0}50%{opacity:.85}100%{stroke-dashoffset:-73;opacity:0}}
 @keyframes sparkle{0%,100%{opacity:.2;transform:scale(.45)}50%{opacity:1;transform:scale(1.1)}}
 @keyframes sweep{0%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
@@ -530,7 +559,9 @@ function discover(h,c,force=false){
     .panel{background:var(--base);border-radius:inherit}
     .row{border-bottom:1px solid var(--line);padding:4px 0}
     .row strong{text-align:right;font-weight:550}
-    .row input{width:100%;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px;font:inherit;border-radius:10px}
+    .volume input[type=range]{height:42px;padding:0;cursor:pointer;touch-action:pan-y;background:transparent}
+    .volume input:disabled{opacity:.5;cursor:default}
+    .volume output{min-width:3.2em;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
     .row button{overflow-wrap:anywhere;min-width:0}
     .prompt{position:absolute;inset:0;display:grid;place-content:center;background:var(--base);padding:14px;z-index:4;text-align:center;gap:12px}
     .prompt .yes{border-color:var(--accent);color:var(--accent)}
@@ -665,7 +696,23 @@ class VantisDishwasherCard extends HTMLElement {
     const key=k==='progress_percent'?'progress':k==='progress'?'stage':k;
     return String(this.config[key+'_label']??'').trim()||this.tr(labels[key]);
   }
-  option(v){return language(this._hass,this.config)==='ro'?names[norm(v)]||this.tr(pretty(v)):pretty(v);}
+  option(v,k){
+    // LocalThings cycle codes vary by model. Ask HA to translate the actual option.
+    let label=v;
+    if(k==='cycle'||k==='wash_zone'){
+      try{
+        const translated=this._hass?.formatEntityState?.(this.last[k],v);
+        if(valid(translated)&&norm(translated)!==norm(v))label=translated;
+      }catch{ /* HA may still be loading entity translations. */ }
+    }
+    const ro=language(this._hass,this.config)==='ro';
+    if(k==='wash_zone'){
+      const zone={onon:['Ambele coșuri','Both racks'],onoff:['Coșul superior','Upper rack only'],offon:['Coșul inferior','Lower rack only']}[norm(v)];
+      if(zone)return zone[ro?0:1];
+    }
+    if(ro&&names[norm(label)])return names[norm(label)];
+    return label!==v?label:ro?this.tr(pretty(v)):pretty(v);
+  }
   set hass(h){this._hass=h;this.refresh();}
   connectedCallback(){
     clearInterval(this.interval);
@@ -781,6 +828,7 @@ class VantisDishwasherCard extends HTMLElement {
     const locale=language(h,c);
     if(!change&&!force&&locale===this.locale&&keys.every(k=>this.last[k]===entities[k]))return;
     this.locale=locale;this.last=entities;this.s=s;
+    this.childLock=lockState(s.child_lock,entities.child_lock?.attributes?.device_class);
     const state=this.state=phase(s),live=this.live=active.includes(state);
     const rest=['off','idle','offline'].includes(state);
     this.cycleState=cyclePhase(s);
@@ -792,8 +840,8 @@ class VantisDishwasherCard extends HTMLElement {
     const front=q('.front');
     front.dataset.phase=state;
     const zone=norm(s.wash_zone);
-    front.dataset.zone=['upper','upperrack','upperonly','top'].includes(zone)?'upper':
-      ['lower','lowerrack','loweronly','bottom'].includes(zone)?'lower':'both';
+    front.dataset.zone=['upper','upperrack','upperonly','top','onoff'].includes(zone)?'upper':
+      ['lower','lowerrack','loweronly','bottom','offon'].includes(zone)?'lower':'both';
     front.classList.toggle('rest',rest);front.classList.toggle('running',live);
     front.classList.toggle('static',c.animations===false);
     q('h2').textContent=c.name||tr('Dishwasher');q('h2').hidden=c.show_title===false;
@@ -801,17 +849,17 @@ class VantisDishwasherCard extends HTMLElement {
     if(state==='error'&&valid(s.alarm_code)&&norm(s.alarm_code)!=='none')status+=' · '+s.alarm_code;
     if(c.stage_label&&state!=='door')status=c.stage_label+' · '+status;
     q('.status').textContent=status;
-    q('.battery').hidden=!valid(s.smart_control)&&lockState(s.child_lock)!=='on';
-    q('.battery i').hidden=lockState(s.child_lock)!=='on';
+    q('.battery').hidden=!valid(s.smart_control)&&this.childLock!=='on';
+    q('.battery i').hidden=this.childLock!=='on';
     q('.battery>svg').toggleAttribute('hidden',!valid(s.smart_control));
     q('.battery').classList.toggle('dim',!remoteReady(s.smart_control));
     q('.battery span').textContent=valid(s.smart_control)?this.label('smart_control'):this.label('child_lock');
-    this.caption('.battery',lockState(s.child_lock)==='on'?this.label('child_lock'):remoteReady(s.smart_control)?tr('Connected'):tr('Smart Control disconnected'));
+    this.caption('.battery',this.childLock==='on'?this.label('child_lock'):remoteReady(s.smart_control)?tr('Connected'):tr('Smart Control disconnected'));
     const timing=live?timeData(entities,h):held?timeData({completion_time:entities.completion_time},h):{};
     const m=timing.mins,hour=Math.floor(m/60);
     const digits=m==null?null:hour+':'+pad(m%60);
     q('#digits').textContent=digits??({door:'OPEN',off:'',done:'0:00',idle:'0:00',error:'Err',pause:'II'}[state]??'–:––');
-    const cycle=valid(s.cycle)?this.option(s.cycle):null;
+    const cycle=valid(s.cycle)?this.option(s.cycle,'cycle'):null;
     const duration=m==null?null:hour?hour+' h '+pad(m%60)+' min':m+' min';
     const stats=[['cycle',cycle],['completion_time',duration],['estimated_finish',held?null:timing.end]].filter(([,v])=>v);
     q('.summary').hidden=!rest||!cycle||state==='offline';
@@ -888,7 +936,7 @@ class VantisDishwasherCard extends HTMLElement {
     }
     const target=q('.scroll');
     const list=(diag?diagnostic:program).filter(k=>this.ids[k]);
-    const signature=JSON.stringify([this.section,this.locale,this.state,this.s.smart_control,this.s.child_lock,list,...[...list,'power','start','pause','stop'].map(k=>[this.s[k],this.reason(k),this.last[k]?.attributes?.options]),this.pending?.id]);
+    const signature=JSON.stringify([this.section,this.locale,this.state,this.s.smart_control,this.s.child_lock,this.childLock,this.last.child_lock?.attributes?.device_class,this.last.delay_start?.attributes,list,...[...list,'power','start','pause','stop'].map(k=>[this.s[k],this.reason(k),this.last[k]?.attributes?.options]),this.pending?.id]);
     if(!force&&this.panelKey===signature)return;
     this.panelKey=signature;
     this.closeMenu();
@@ -918,36 +966,47 @@ class VantisDishwasherCard extends HTMLElement {
         totals=true;target.append(el('p','muted',t('Reported totals')));
       }
       const row=el('div','row');row.append(el('span','',this.label(k)));
-      const reading=valid(v)?this.option(v):t(v==='unavailable'?'Unavailable':'Unknown');
-      let control;
+      const reading=valid(v)?this.option(v,k):t(v==='unavailable'?'Unavailable':'Unknown');
+      let control,wrapper;
       if(diag||this.config.read_only){
         let text=reading;
         if(valid(v)){
           if(k==='alarm_code'&&doorCode(v))text=t('Door open');
           else if(k==='smart_control')text=t(remoteReady(v)?'Connected':'Disconnected');
-          else if(k==='child_lock')text=t(lockState(v)==='unknown'?'Unknown':lockState(v)==='on'?'Locked':'Unlocked');
+          else if(k==='child_lock')text=t(this.childLock==='unknown'?'Unknown':this.childLock==='on'?'Locked':'Unlocked');
           else if(domain==='switch')text=t(yes(v)?'On':'Off');
           else if(number(v)!==null)text=Number(number(v)).toLocaleString(this.locale,{maximumFractionDigits:3})+' '+(a.unit_of_measurement||'');
         }
         control=el('strong','',text);
       }else if(domain==='number'){
-        control=el('input');control.type='number';control.min=a.min??0;control.max=a.max??24;control.step=a.step||1;control.value=v;
-        row.firstChild.textContent+=' ('+(a.unit_of_measurement||'h')+')';
-        control.onchange=()=>{
-          if(control.value!==''&&control.checkValidity())this.send(k,control.valueAsNumber);
-          control.value=this.s[k];
+        wrapper=el('div','volume');
+        const output=el('output'),unit=a.unit_of_measurement||'h';
+        control=el('input');control.type='range';
+        control.min=a.min??0;control.max=a.max??24;control.step=a.step||1;
+        const current=number(v),pending=this.pending?.key===k?this.pending.value:current;
+        control.value=pending??control.min;
+        const display=value=>{
+          const text=value===null?'—':value.toLocaleString(this.locale,{maximumFractionDigits:6})+' '+unit;
+          output.textContent=text;control.setAttribute('aria-valuetext',text);
         };
+        display(pending);
+        control.oninput=()=>display(number(control.value));
+        control.onchange=()=>{
+          const next=number(control.value);
+          if(next!==null&&next!==number(this.s[k])&&this.can(k))this.send(k,next);
+        };
+        wrapper.append(control,output);
       }else if(domain==='select'){
         control=el('button','picker-trigger',reading);
         control.insertAdjacentHTML('beforeend',icon('down'));
-        control.onclick=()=>this.openMenu(control,a.options,v,value=>{if(value!==v)this.send(k,value);});
+        control.onclick=()=>this.openMenu(control,a.options,v,k,value=>{if(value!==v)this.send(k,value);});
       }else{
         control=el('button','lock',valid(v)?t(yes(v)?'On':'Off'):reading);
         control.setAttribute('aria-pressed',String(yes(v)));
         control.onclick=()=>this.send(k,yes(v)?'off':'on');
       }
       if(diag&&['smart_control','child_lock'].includes(k)){
-        control.append(el('div','control-reason',this.ids[k]+' · '+(v??'—')));
+        control.append(el('div','control-reason',[this.ids[k],a.device_class,v??'—'].filter(Boolean).join(' · ')));
       }
       if(!diag&&!this.config.read_only){
         control.setAttribute('aria-label',this.label(k));
@@ -955,7 +1014,7 @@ class VantisDishwasherCard extends HTMLElement {
         control.disabled=!!control.title;
         control.setAttribute('aria-busy',String(!!this.pending&&this.pending.id===this.ids[k]));
       }
-      row.append(control);target.append(row);
+      row.append(wrapper||control);target.append(row);
     }
     target.scrollTop=pos;
   }
@@ -972,7 +1031,7 @@ class VantisDishwasherCard extends HTMLElement {
     // also have options available before it reports its current selection.
     if(domain==='select'&&(!Array.isArray(e.attributes?.options)||!e.attributes.options.length))return t('No options reported.');
     if(domain==='switch'&&!['on','off'].includes(norm(e.state)))return t('Entity state unknown.');
-    if(this.ids.child_lock&&lockState(s.child_lock)==='on')return t('Child lock is on.');
+    if(this.ids.child_lock&&this.childLock==='on')return t('Child lock is on.');
     if(k==='start'&&this.state==='door')return t('Close the door before starting.');
     // The power switch and preferences have independent availability.
     // Requiring remote readiness to power up created a circular dependency.
@@ -985,7 +1044,7 @@ class VantisDishwasherCard extends HTMLElement {
       if(this.state==='off'||norm(s.power)==='off')return t('Switch the dishwasher on first.');
       if(this.state==='error')return t('Check the dishwasher alarm.');
       if(this.state==='offline')return t('Check the stage and machine state sensors.');
-      if(this.ids.child_lock&&lockState(s.child_lock)==='unknown')return t('Check the child lock sensor.');
+      if(this.ids.child_lock&&this.childLock==='unknown')return t('Check the child lock sensor.');
       if(this.ids.smart_control&&!remoteReady(s.smart_control))return t(valid(s.smart_control)?'Enable Smart Control on the dishwasher.':'Check the Smart Control sensor.');
       return ['pause','idle','done'].includes(this.state)?'':t('A cycle is in progress.');
     }
@@ -1064,7 +1123,7 @@ class VantisDishwasherCard extends HTMLElement {
         nav.append(button);
       });
 
-      // Only the front face handles horizontal gestures. The volume slider,
+      // Only the front face handles horizontal gestures. The delay slider,
       // floating menus and the dashboard's vertical scrolling keep their own events.
       const front = this.q('.front');
       let start;
@@ -1095,7 +1154,7 @@ class VantisDishwasherCard extends HTMLElement {
       if (restore) this._trigger.focus({preventScroll:true});
       this._trigger = null;
     }
-    openMenu(trigger, values, active, change) {
+    openMenu(trigger, values, active, key, change) {
       const same = trigger === this._trigger;
       this.closeMenu();
       if (same) return;
@@ -1104,7 +1163,7 @@ class VantisDishwasherCard extends HTMLElement {
       trigger.setAttribute('aria-expanded','true');
       menu.replaceChildren();
       for (const value of values) {
-        const option = el('button','picker-option',this.option(value));
+        const option = el('button','picker-option',this.option(value,key));
         option.setAttribute('aria-pressed',String(value === active));
         if (value === active) {
           const check = el('ha-icon');
