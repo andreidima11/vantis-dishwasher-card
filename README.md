@@ -6,7 +6,7 @@ Developed on a **Samsung dishwasher using LocalThings**, the card also works wit
 
 ![Vantis, Classic and Noctis in full and compact views](themes.png)
 
-**[Romanian installation guide](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.0**
+**[Romanian installation guide](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.1**
 
 ## Gallery
 
@@ -28,13 +28,12 @@ A slim indicator on the right shows how far you have scrolled. Tap the down arro
 
 ## Install with HACS
 
-Until the card appears in the default catalog, use the custom repository option.
+1. Open **HACS** in Home Assistant and search for **Vantis Dishwasher Card**.
+2. Open the card, select **Download** and refresh your browser.
+3. Add **Vantis Dishwasher Card** to your dashboard. Select the **Progress** sensor that reports stages such as `washing`. Assign the numeric percentage sensor under **Entities → Progress**.
+4. Check the detected entities, including the program and remaining time. Enable **Read only** if you only want to monitor the appliance.
 
-1. In HACS, open **⋮ → Custom repositories**.
-2. Enter `https://github.com/andreidima11/vantis-dishwasher-card` and choose **Dashboard**.
-3. Download **Vantis Dishwasher Card** and refresh your browser.
-4. Add the card to your dashboard. Select **Progress**, the sensor with a stage such as `washing`. The numeric **Progress percent** sensor goes in **Entities → Progress**.
-5. Check the detected entities, including the program and remaining time. Use **Read only** if you only want to monitor the appliance.
+If the card does not appear in search yet, open **HACS → ⋮ → Custom repositories**. Add `https://github.com/andreidima11/vantis-dishwasher-card` as **Dashboard**, then repeat the steps above. Existing users can update in HACS without changing their YAML.
 
 ## A compact card for your home screen
 
@@ -73,7 +72,7 @@ The Samsung code `DoorA_Opened` displays **Door open** in both layouts. The door
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.5.0` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.5.1` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
@@ -146,7 +145,7 @@ Use **Appearance**, **Entities**, **Diagnostics** and **Labels**. Clear a custom
 
 ### Controls and readings
 
-Start, resume, stop and power request confirmation. Pause is immediate. A pending command waits up to 12 seconds for an updated state. Resume uses the configured Start button. The integration must support this. Start and resume require a closed door, a suitable machine state and confirmation from any assigned Smart Control and child lock sensors. An active child lock, editor preview or read-only mode prevents all commands.
+Start, resume, stop and power request confirmation. With multiple dishwashers, the prompt identifies the selected appliance by name or number. Technical entity IDs are hidden in prompts and error messages. Pause is immediate. A pending command waits up to 12 seconds for an updated state. Resume uses the configured Start button. The integration must support this. Start and resume require a closed door, a suitable machine state and confirmation from any assigned Smart Control and child lock sensors. An active child lock, editor preview or read-only mode prevents all commands.
 
 The card checks each switch, selector and number independently. Smart Control no longer disables the whole panel. During a cycle, Pause and Stop depend on their respective buttons. Home Assistant and the appliance may still reject an action, including changing the program during a wash.
 

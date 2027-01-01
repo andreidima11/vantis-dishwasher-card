@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.5.0
+/* Vantis Dishwasher Card v0.5.1
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.5.0';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.5.1';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -261,8 +261,8 @@ function timeData(entities,h){
       show_title:profile.show_title !== false, compact:profile.compact===true
     };
   }
-  function dishwasherName(h, profile) {
-    return profile.name || h?.devices?.[h?.entities?.[profile.entity]?.device_id]?.name_by_user || profile.entity;
+  function dishwasherName(h, profile, index) {
+    return profile.name || h?.devices?.[h?.entities?.[profile.entity]?.device_id]?.name_by_user || translate(h,'Dishwasher',profile)+' '+(index+1);
   }
 const captions=['Stage','Machine state','Running','Progress','Remaining','Finish','Program','Smart Control','Child lock','Alarm code','Power','Start','Pause','Stop','Auto release dry','Sanitize','Speed Booster','Storm Wash+','Wash zone','Delay start','Sound','Water','Energy','Energy saved','Cycles until cleaning','Filter status','Filter usage','Diagnosis'];
 const fieldKey=k=>k==='progress'?'entity':k==='progress_percent'?'progress_entity':k+'_entity';
@@ -1112,7 +1112,9 @@ class VantisDishwasherCard extends HTMLElement {
     this.asking={key,value,id:this.ids[key],phase:this.state};
     this.q('.prompt').hidden=false;this.q('.front').inert=true;
     this.q('#question').textContent=this.tr(question);
-    this.q('.prompt small').textContent=(this.config.name||this.tr('Dishwasher'))+' · '+this.ids[key];
+    const context=this.q('.prompt small');
+    context.hidden=this.profiles.length<2;
+    context.textContent=context.hidden?'':dishwasherName(this._hass,this.config,this._index);
     this.q('.yes').textContent=this.tr('Confirm');this.q('.no').textContent=this.tr('Cancel');
     this.q('.no').focus({preventScroll:true});
   }
@@ -1158,7 +1160,7 @@ class VantisDishwasherCard extends HTMLElement {
     job.timer=setTimeout(()=>{this.complete(job,this.tr('No confirmation after 12 s'));this.refresh(true);},12000);
     this.refresh(true);
     try{await this._hass.callService(domain,action,data);}
-    catch(err){this.complete(job,this.tr('Command failed')+' · '+(err?.message||id));this.refresh(true);}
+    catch{this.complete(job,this.tr('Command failed'));this.refresh(true);}
   }
     bindNavigation() {
       const count = this.profiles.length;
@@ -1167,7 +1169,7 @@ class VantisDishwasherCard extends HTMLElement {
       nav.hidden = false;
       this.q('.deck').classList.add('multiple');
       this.profiles.forEach((profile,index) => {
-        const button = el('button','dishwasher-choice',dishwasherName(this._hass,profile));
+        const button = el('button','dishwasher-choice',dishwasherName(this._hass,profile,index));
         button.type = 'button';
         button.setAttribute('aria-pressed',String(index === this._index));
         button.onclick = event => {
@@ -1569,7 +1571,7 @@ class VantisDishwasherCard extends HTMLElement {
       }
       if (!editing.entity || this.items.filter(p => p.entity).length > 1) {
         const remove = el('button','remove',editing.entity
-          ? t('Remove dishwasher')+' · '+dishwasherName(this._hass,editing) : t('Cancel'));
+          ? t('Remove dishwasher')+' · '+dishwasherName(this._hass,editing,this.editIndex) : t('Cancel'));
         remove.type = 'button';
         remove.onclick = () => this.removeDishwasher();
         if (this.items.length > 1) profilePanel.append(remove);
