@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.3.0
+/* Vantis Dishwasher Card v0.4.0
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.3.0';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.4.0';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -320,10 +320,18 @@ Object.assign(RO,{
   'Entity unavailable.':'Entitate indisponibilă.',
   'Entity state unknown.':'Starea entității este necunoscută.',
   'Control status':'Starea comenzilor',
+  'Visible in Diagnostics':'Afișare în Diagnostic',
+  'Technical details':'Detalii tehnice',
+  'Show entity IDs, device classes and raw states.':'Afișează ID-urile entităților, clasele și valorile brute.',
+  'Choose rows to display. Hiding a row keeps the entity active.':'Alege rândurile vizibile. Entitățile ascunse rămân active.',
+  'Show all':'Arată tot','Hide all':'Ascunde tot',
+  'Sensor readings':'Valori senzori','Sensor assignments':'Asociere senzori',
   'Available':'Disponibilă',
   'Not assigned':'Neasociată',
   'Check the controls in Settings.':'Verifică starea comenzilor în Setări.'
 });
+const statusKeys=['power','start','pause','stop'];
+const hiddenRows=profile=>new Set(Array.isArray(profile.hidden_diagnostics)?profile.hidden_diagnostics:[]);
 const diagnostic=['smart_control','child_lock','alarm_code',...keys.slice(21)];
 const program=['cycle','wash_zone','delay_start','auto_release_dry','sanitize','speed_booster','storm_wash','sound'];
 function discover(h,c,force=false){
@@ -929,26 +937,31 @@ class VantisDishwasherCard extends HTMLElement {
     this.closeMenu();this.section=name;this.drawPanel(true);this.q('.scroll').scrollTop=0;
   }
   drawPanel(force=false){
-    const q=s=>this.q(s), t=s=>this.tr(s), diag=this.section==='diagnostic';
+    const q=s=>this.q(s), t=s=>this.tr(s), hidden=hiddenRows(this.config);
+    const explain=statusKeys.filter(k=>!hidden.has(k));
+    const readings=diagnostic.filter(k=>this.ids[k]&&!hidden.has(k));
+    const empty=!explain.length&&!readings.length;
+    q('.diagnostic').hidden=empty;
+    if(empty)this.section='program';
+    const diag=this.section==='diagnostic', technical=this.config.diagnostic_details===true;
     q('h3').textContent=t('Settings');
     for(const [k,text] of [['program','Controls'],['diagnostic','Diagnostics']]){
       q('.'+k).textContent=t(text);q('.'+k).setAttribute('aria-pressed',String(k===this.section));
     }
     const target=q('.scroll');
-    const list=(diag?diagnostic:program).filter(k=>this.ids[k]);
-    const signature=JSON.stringify([this.section,this.locale,this.state,this.s.smart_control,this.s.child_lock,this.childLock,this.last.child_lock?.attributes?.device_class,this.last.delay_start?.attributes,list,...[...list,'power','start','pause','stop'].map(k=>[this.s[k],this.reason(k),this.last[k]?.attributes?.options]),this.pending?.id]);
+    const list=diag?readings:program.filter(k=>this.ids[k]);
+    const signature=JSON.stringify([this.section,technical,explain,this.locale,this.state,this.s.smart_control,this.s.child_lock,this.childLock,this.last.child_lock?.attributes?.device_class,this.last.delay_start?.attributes,list,...[...list,'power','start','pause','stop'].map(k=>[this.s[k],this.reason(k),this.last[k]?.attributes?.options]),this.pending?.id]);
     if(!force&&this.panelKey===signature)return;
     this.panelKey=signature;
     this.closeMenu();
     const pos=target.scrollTop;
     target.replaceChildren();
-    const explain=['power','start','pause','stop'];
     if(diag){
-      target.append(el('strong','control-caption',t('Control status')));
+      if(explain.length)target.append(el('strong','control-caption',t('Control status')));
       for(const k of explain){
         const reason=this.ids[k]?this.reason(k):t('Not assigned');
         target.append(el('div','control-caption',this.label(k)+' · '+(reason||t('Available'))));
-        if(this.ids[k])target.append(el('div','control-reason',this.ids[k]));
+        if(technical&&this.ids[k])target.append(el('div','control-reason',this.ids[k]));
       }
     }else{
       const reasons=new Map();
@@ -1005,9 +1018,6 @@ class VantisDishwasherCard extends HTMLElement {
         control.setAttribute('aria-pressed',String(yes(v)));
         control.onclick=()=>this.send(k,yes(v)?'off':'on');
       }
-      if(diag&&['smart_control','child_lock'].includes(k)){
-        control.append(el('div','control-reason',[this.ids[k],a.device_class,v??'—'].filter(Boolean).join(' · ')));
-      }
       if(!diag&&!this.config.read_only){
         control.setAttribute('aria-label',this.label(k));
         control.title=this.reason(k);
@@ -1015,6 +1025,7 @@ class VantisDishwasherCard extends HTMLElement {
         control.setAttribute('aria-busy',String(!!this.pending&&this.pending.id===this.ids[k]));
       }
       row.append(wrapper||control);target.append(row);
+      if(diag&&technical)target.append(el('div','control-reason',[this.ids[k],a.device_class,v??'—'].filter(Boolean).join(' · ')));
     }
     target.scrollTop=pos;
   }
@@ -1215,7 +1226,7 @@ class VantisDishwasherCard extends HTMLElement {
       this.lastSaved = null;
       const {dishwashers, ...base} = c;
       const first = {};
-      for (const key of [...Object.keys(fields), 'name','animations','auto_detect','read_only', ...Object.keys(appearance(c)),
+      for (const key of [...Object.keys(fields), 'name','animations','auto_detect','read_only','hidden_diagnostics','diagnostic_details', ...Object.keys(appearance(c)),
                          ...Object.keys(labels).map(k => k+'_label')]) {
         if (key in base) {
           first[key] = base[key];
@@ -1292,6 +1303,11 @@ class VantisDishwasherCard extends HTMLElement {
         .sections {background:var(--secondary-background-color); border-radius:12px; padding:4px}
         .sections button {font-size:13px; border-color:transparent; min-height:34px}
         .sections [aria-selected=true] {background:var(--card-background-color); box-shadow:0 1px 5px #0001}
+        .visibility{border-bottom:1px solid var(--divider-color,#9995);padding-bottom:10px;margin-bottom:16px}
+        .visibility strong{display:block;margin:14px 0 6px}
+        .visibility .switch{margin:0;min-height:42px}
+        .visibility ha-switch{flex:none}
+        .visibility small{display:block;line-height:1.45}
         .match-note {display:block; line-height:1.45}
         .fill-device {width:100%; margin:8px 0 16px; color:var(--primary-color)}
         summary {cursor:pointer; padding:10px 0}
@@ -1440,6 +1456,44 @@ class VantisDishwasherCard extends HTMLElement {
         }
         panel.append(el('small','',t('Changing the main sensor clears manual assignments.')));
       } else if (['entities','diagnostics'].includes(this.section)) {
+        if(this.section==='diagnostics'){
+          const box=el('div','visibility'), hidden=hiddenRows(editing);
+          const switches=new Map();
+          const commit=()=>this.emit('hidden_diagnostics',hidden.size?[...hidden]:null);
+          const addSwitch=(caption,checked,change)=>{
+            const row=el('label','switch',caption),sw=el('ha-switch');
+            sw.checked=checked;sw.setAttribute('aria-label',caption);
+            sw.addEventListener('change',()=>{if(this.items[this.editIndex]===editing)change(sw.checked);});
+            row.append(sw);box.append(row);return sw;
+          };
+          box.append(el('strong','',t('Visible in Diagnostics')),el('small','',t('Choose rows to display. Hiding a row keeps the entity active.')));
+          const actions=el('div','choices');
+          for(const [caption,show] of [['Show all',true],['Hide all',false]]){
+            const button=el('button','',t(caption));button.type='button';
+            button.onclick=()=>{
+              for(const [k,sw] of switches){
+                sw.checked=show;
+                if(show)hidden.delete(k);else hidden.add(k);
+              }
+              commit();
+            };
+            actions.append(button);
+          }
+          box.append(actions);
+          addSwitch(t('Technical details'),editing.diagnostic_details===true,on=>this.emit('diagnostic_details',on||null));
+          box.append(el('small','',t('Show entity IDs, device classes and raw states.')));
+          for(const [title,group] of [['Control status',statusKeys],['Sensor readings',diagnostic]]){
+            box.append(el('strong','',t(title)));
+            for(const k of group){
+              const sw=addSwitch(editing[k+'_label']||t(labels[k]),!hidden.has(k),on=>{
+                if(on)hidden.delete(k);else hidden.add(k);
+                commit();
+              });
+              switches.set(k,sw);
+            }
+          }
+          panel.append(box,el('strong','',t('Sensor assignments')));
+        }
         const note=el('small','match-note',t('Only unique matches on the same device are detected.'));
         note.setAttribute('role','status');
         const fill=el('button','fill-device',t('Fill from device'));

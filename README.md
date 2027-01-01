@@ -4,7 +4,7 @@ Track your dishwasher from a Home Assistant dashboard. The compact view shows th
 
 ![Compact view showing a dishwasher washing at 44 percent with 1 hour and 3 minutes left](compact.gif)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.3.0**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.4.0**
 
 ## Install with HACS
 
@@ -48,7 +48,7 @@ The Samsung code `DoorA_Opened` displays **Door open** in both layouts. The door
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.3.0` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.4.0` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
@@ -141,6 +141,21 @@ dishwashers:
     name: Upstairs
     language: ro
 ```
+
+## Customize Diagnostics in v0.4.0
+
+Open **Edit card → Diagnostics → Visible in Diagnostics**. Each dishwasher has its own settings. Turn off individual control status rows and readings, or use **Hide all** and enable just the readings you want. If no visible rows remain, the card hides the Diagnostics tab. **Show all** restores the rows.
+
+**Technical details** is off by default. Enable it to show entity IDs and raw sensor information on separate lines. Hiding a row leaves the entity assigned. Controls, alarms and safety checks continue to use it.
+
+For example, to hide the four control status rows and the filter readings, add these optional settings to your existing card or dishwasher profile.
+
+```yaml
+hidden_diagnostics: [power, start, pause, stop, filter_status, filter_usage]
+diagnostic_details: false
+```
+
+Other supported row keys are `smart_control`, `child_lock`, `alarm_code`, `water_consumption`, `energy`, `energy_saved`, `drum_clean_due_in` and `diagnosis_status`.
 
 ## Changes in v0.3.0
 
