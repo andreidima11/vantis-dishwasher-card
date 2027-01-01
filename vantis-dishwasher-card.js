@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.4.0
+/* Vantis Dishwasher Card v0.5.0
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.4.0';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.5.0';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -319,6 +319,7 @@ Object.assign(RO,{
   'Check the assigned entity.':'Verifică entitatea asociată.',
   'Entity unavailable.':'Entitate indisponibilă.',
   'Entity state unknown.':'Starea entității este necunoscută.',
+  'Scroll down':'Derulează în jos','Scroll up':'Derulează în sus',
   'Control status':'Starea comenzilor',
   'Visible in Diagnostics':'Afișare în Diagnostic',
   'Technical details':'Detalii tehnice',
@@ -461,8 +462,15 @@ function discover(h,c,force=false){
     .sections {display:flex; gap:5px; padding:6px 0}
     .sections button {flex:1; min-height:32px; font-size:12px}
     .sections [aria-pressed=true] {border-color:var(--accent); color:var(--accent); background:var(--glow)}
-    .scroll {overflow:auto; overscroll-behavior:contain; min-height:0; padding:3px 4px 8px}
+    .viewport{position:relative;min-height:0;flex:1}
+    .scroll {position:absolute;inset:0;scrollbar-width:none;overflow:auto; overscroll-behavior:contain; min-height:0; padding:3px 4px 8px}
     .row {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,54%); min-height:50px; font-size:13px; gap:8px}
+    .scroll::-webkit-scrollbar{display:none}
+    .viewport .scroll{padding-right:26px}
+    .rail{pointer-events:none;position:absolute;right:0;top:6px;bottom:40px;width:4px;border-radius:4px;background:var(--line)}
+    .rail i{position:absolute;left:0;right:0;background:var(--accent);border-radius:4px}
+    .page-arrow{position:absolute;right:-11px;bottom:0;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:var(--surface);color:var(--accent);box-shadow:0 2px 6px #0002}
+    .page-arrow.up svg{transform:rotate(180deg)}
     .picker-trigger,.picker-option {width:100%; text-align:left; font-size:13px}
     .picker-trigger[aria-expanded=true] {border-color:var(--accent)}
     .picker-menu {position:fixed; inset:auto; margin:0; box-sizing:border-box; width:180px; padding:5px;
@@ -544,8 +552,10 @@ function discover(h,c,force=false){
     .battery.dim{color:var(--sub)}
     .scene{margin:4px 0; height:calc(var(--stage)*1.12)}
     .scene .machine{position:absolute;inset:0;height:100%;width:100%;filter:drop-shadow(0 6px 7px #0004)}
-    .floor{inset:49% 0 -12%}
-    .scene:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 65%,var(--glow),transparent 68%)}
+    .floor{inset:45% 0 0;mask-image:radial-gradient(ellipse 52% 50% at 50% 50%,#000 26%,#0008 64%,transparent 100%)}
+    .scene{mask-image:linear-gradient(to bottom,#000 88%,#000d 94%,transparent 100%)}
+    .scene .machine{height:94%}
+    .scene:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 54% 48% at 50% 52%,var(--glow),transparent 100%)}
     .rest .scene{height:calc(var(--rest)*1.18)}
     .rest .summary{text-align:center;color:var(--sub);font-size:13px;margin:6px 0 var(--gap)}
     .stats{grid-template-columns:repeat(var(--count,3),minmax(0,1fr));row-gap:2px}
@@ -608,9 +618,10 @@ function discover(h,c,force=false){
     .compact .front::before{content:'';position:absolute;inset:0;pointer-events:none;
       background:radial-gradient(ellipse 42% 140% at 11% 60%,var(--glow),transparent 82%)}
     .compact .scene{height:clamp(66px,23cqw,88px);margin:0;overflow:visible}
+    .compact .scene{mask-image:none}
     .compact .floor,.compact .scene:before,.compact header,.compact .summary,
     .compact .stats,.compact .controls,.compact .progress{display:none}
-    .compact .machine{filter:drop-shadow(0 3px 4px #0004)}
+    .compact .machine{height:100%;filter:drop-shadow(0 3px 4px #0004)}
     .mini-info{min-width:0;position:relative;display:grid;align-items:center;
       grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:5px}
     .mini-name{grid-column:1;font-size:clamp(14px,4.25cqw,17px);font-weight:620;letter-spacing:-.025em;line-height:1.28}
@@ -722,12 +733,30 @@ class VantisDishwasherCard extends HTMLElement {
     return label!==v?label:ro?this.tr(pretty(v)):pretty(v);
   }
   set hass(h){this._hass=h;this.refresh();}
+  updateScroll(){
+    const area=this.q('.scroll'),arrow=this.q('.page-arrow');
+    const height=area.clientHeight;
+    if(!height)return;
+    const more=area.scrollHeight>height+1;
+    arrow.hidden=this.q('.rail').hidden=!more;
+    if(!more)return;
+    const max=area.scrollHeight-height;
+    const up=max-area.scrollTop<=2;
+    arrow.classList.toggle('up',up);
+    this.caption('.page-arrow',this.tr(up?'Scroll up':'Scroll down'));
+    const size=Math.max(9,100*height/area.scrollHeight);
+    const thumb=this.q('.rail i');
+    thumb.style.height=size+'%';
+    thumb.style.top=(100-size)*Math.min(1,Math.max(0,area.scrollTop/max))+'%';
+  }
   connectedCallback(){
     clearInterval(this.interval);
+    if(this.observer)this.observer.observe(this.q('.viewport'));
     this.interval=setInterval(()=>{if(this.live)this.refresh(true);},15000);
     this.refresh(true);
   }
   disconnectedCallback(){
+    this.observer?.disconnect();
     clearInterval(this.interval);clearTimeout(this._errorTimer);
     if(this.shadowRoot)this.closeMenu();
     if(this.pending)clearTimeout(this.pending.timer);
@@ -764,7 +793,10 @@ class VantisDishwasherCard extends HTMLElement {
     <div class="panel" hidden>
       <div class="toolbar"><h3></h3><span class="version">v${VERSION}</span><button class="close">${icon('close')}</button></div>
       <div class="sections"><button class="program"></button><button class="diagnostic"></button></div>
-      <div class="scroll"></div>
+      <div class="viewport"><div class="scroll" tabindex="0"></div>
+        <div class="rail" aria-hidden="true" hidden><i></i></div>
+        <button type="button" class="page-arrow" hidden>${icon('down')}</button>
+      </div>
       <div class="picker-menu" hidden></div>
     </div>
     <div class="prompt" role="dialog" aria-modal="true" aria-labelledby="question" hidden>
@@ -773,6 +805,18 @@ class VantisDishwasherCard extends HTMLElement {
     <p class="error-text" role="alert"></p>
     </ha-card><nav class="dishwasher-nav" hidden></nav></div>`;
     this.bindNavigation();
+    const area=this.q('.scroll');
+    area.onscroll=()=>this.updateScroll();
+    this.q('.page-arrow').onclick=()=>{
+      const bottom=area.scrollHeight-area.clientHeight-area.scrollTop<=2;
+      area.scrollTo({top:bottom?0:area.scrollTop+Math.max(44,area.clientHeight-42),
+        behavior:this.config.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    };
+    this.observer?.disconnect();
+    if(typeof ResizeObserver!=='undefined'){
+      this.observer=new ResizeObserver(()=>this.updateScroll());
+      this.observer.observe(this.q('.viewport'));
+    }
     this.q('.mini-open').onclick=()=>this.toggleView(true);
     this.q('.shrink').onclick=()=>this.toggleView(false);
     this.q('.settings').onclick=()=>this.settings(true);
@@ -934,7 +978,7 @@ class VantisDishwasherCard extends HTMLElement {
     else this.q('.settings').focus({preventScroll:true});
   }
   tab(name){
-    this.closeMenu();this.section=name;this.drawPanel(true);this.q('.scroll').scrollTop=0;
+    this.closeMenu();this.section=name;this.drawPanel(true);this.q('.scroll').scrollTop=0;this.updateScroll();
   }
   drawPanel(force=false){
     const q=s=>this.q(s), t=s=>this.tr(s), hidden=hiddenRows(this.config);
@@ -1027,7 +1071,7 @@ class VantisDishwasherCard extends HTMLElement {
       row.append(wrapper||control);target.append(row);
       if(diag&&technical)target.append(el('div','control-reason',[this.ids[k],a.device_class,v??'—'].filter(Boolean).join(' · ')));
     }
-    target.scrollTop=pos;
+    target.scrollTop=pos;this.updateScroll();
   }
   can(k){return !this.reason(k);}
   reason(k){

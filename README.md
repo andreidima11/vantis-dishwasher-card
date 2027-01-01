@@ -2,11 +2,33 @@
 
 Track your dishwasher from a Home Assistant dashboard. The compact view shows the current stage, remaining time and percentage next to an animated dishwasher. Tap it to open the full controls without starting or stopping a cycle.
 
-![Compact view showing a dishwasher washing at 44 percent with 1 hour and 3 minutes left](compact.gif)
+Developed on a **Samsung dishwasher using LocalThings**, the card also works with other brands that expose comparable Home Assistant entities and states. Compatibility depends on your integration. A cycle stage sensor drives the animation. Percentage, time, controls and diagnostic readings are optional. For manual mapping, see [Configuration](#configuration).
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.4.0**
+![Vantis, Classic and Noctis in full and compact views](themes.png)
+
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.0**
+
+## Gallery
+
+These illustrations use the card’s SVG model and sample data. The actual layout follows your dashboard width, theme colors and available entities.
+
+### Cycle states
+
+![Fourteen dishwasher states including pre-wash, washing, rinsing, drying, door open, paused, delayed start and alarms](stages.png)
+
+### Controls and diagnostics
+
+A slim indicator on the right shows how far you have scrolled. Tap the down arrow to advance one page. At the end it points up and returns you to the top. Both disappear when everything fits. The floor and lighting fade gently below the dishwasher.
+
+![Controls with the delay slider and a customized Diagnostics panel](settings.png)
+
+### Full view sizes
+
+![Small, medium and large appliance size comparison](sizes.png)
 
 ## Install with HACS
+
+Until the card appears in the default catalog, use the custom repository option.
 
 1. In HACS, open **⋮ → Custom repositories**.
 2. Enter `https://github.com/andreidima11/vantis-dishwasher-card` and choose **Dashboard**.
@@ -15,6 +37,8 @@ Track your dishwasher from a Home Assistant dashboard. The compact view shows th
 5. Check the detected entities, including the program and remaining time. Use **Read only** if you only want to monitor the appliance.
 
 ## A compact card for your home screen
+
+![Compact view with progress and time remaining](compact.gif)
 
 In **Appearance**, turn on **Compact view**. Then enable **Show only during a cycle** if you want the card to disappear between runs. Both options are off by default, so existing dashboards keep their layout.
 
@@ -48,7 +72,7 @@ The Samsung code `DoorA_Opened` displays **Door open** in both layouts. The door
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.4.0` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.5.0` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
