@@ -1,12 +1,12 @@
 # Vantis Dishwasher Card
 
-Track your dishwasher from a Home Assistant dashboard. The compact view shows the current stage, remaining time and percentage next to an animated dishwasher. Tap it to open the full controls without starting or stopping a cycle.
+Install Vantis Dishwasher Card from the **Home Assistant Marketplace** to track your dishwasher on your dashboard. The compact view shows the current stage, remaining time and percentage next to an animated dishwasher. Tap it to open the full controls without starting or stopping a cycle.
 
 Developed on a **Samsung dishwasher using LocalThings**, the card also works with other brands that expose comparable Home Assistant entities and states. Compatibility depends on your integration. A cycle stage sensor drives the animation. Percentage, time, controls and diagnostic readings are optional. For manual mapping, see [Configuration](#configuration).
 
 ![Vantis, Classic and Noctis in full and compact views](themes.png)
 
-**[Romanian installation guide](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.1**
+**[Romanian installation guide](INSTALARE.md)** · **[Download the JavaScript module](vantis-dishwasher-card.js)** · **v0.5.2**
 
 ## Gallery
 
@@ -26,14 +26,14 @@ A slim indicator on the right shows how far you have scrolled. Tap the down arro
 
 ![Small, medium and large appliance size comparison](sizes.png)
 
-## Install with HACS
+## Install from the Home Assistant Marketplace
 
-1. Open **HACS** in Home Assistant and search for **Vantis Dishwasher Card**.
-2. Open the card, select **Download** and refresh your browser.
+1. In Home Assistant 2026.11 or later, open **Settings → Marketplace** as an administrator and search for **Vantis Dishwasher Card**.
+2. Open the card, select **Install**, confirm the installation and refresh your dashboard.
 3. Add **Vantis Dishwasher Card** to your dashboard. Select the **Progress** sensor that reports stages such as `washing`. Assign the numeric percentage sensor under **Entities → Progress**.
 4. Check the detected entities, including the program and remaining time. Enable **Read only** if you only want to monitor the appliance.
 
-If the card does not appear in search yet, open **HACS → ⋮ → Custom repositories**. Add `https://github.com/andreidima11/vantis-dishwasher-card` as **Dashboard**, then repeat the steps above. Existing users can update in HACS without changing their YAML.
+For updates, open **Settings → Updates**. Your existing YAML still works. On Home Assistant versions before 2026.11, search for the card in HACS instead.
 
 ## A compact card for your home screen
 
@@ -72,7 +72,7 @@ The Samsung code `DoorA_Opened` displays **Door open** in both layouts. The door
 ## Manual installation
 
 1. Copy the root file `vantis-dishwasher-card.js` into `/config/www/`. Restart Home Assistant if you just created the directory.
-2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.5.1` as a JavaScript module.
+2. Open **Settings → Dashboards → ⋮ → Resources** and add `/local/vantis-dishwasher-card.js?v=0.5.2` as a JavaScript module.
 3. Refresh the dashboard and add **Vantis Dishwasher Card**. Choose the **Progress** sensor that reports stages such as washing, rinsing or drying. The percentage is a separate sensor.
 4. In **Entities** or **Diagnostics** inspect the matches. **Fill from device** copies unique matches into blank fields on both tabs. Manual IDs take priority. Selecting a different main entity in the editor clears the previous device assignments. Use **Read only** while checking the setup.
 
@@ -190,7 +190,7 @@ Other supported row keys are `smart_control`, `child_lock`, `alarm_code`, `water
 - Use Home Assistant’s program labels for model-specific codes. The selected rack also controls which jets run.
 - Added moving foam and rising soap bubbles to the wash stage in both layouts. The rinse stage uses clear water.
 
-Existing configurations work without YAML changes. Update in HACS and refresh the dashboard. Check the version next to **Settings**.
+Existing configurations work without YAML changes. Refresh the dashboard after updating. Check the version next to **Settings**.
 
 ## Changes in v0.2.1
 

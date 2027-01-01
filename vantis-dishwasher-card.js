@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.5.1
+/* Vantis Dishwasher Card v0.5.2
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.5.1';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.5.2';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -614,10 +614,10 @@ function discover(h,c,force=false){
     .indicators .battery{max-width:none}
     @container(max-width:390px){.indicators:has(.shrink:not([hidden])) .battery span{display:none}}
     ha-card.compact{padding:10px 17px 10px 11px;border-radius:20px}
-    .compact .front{display:grid;align-items:center;grid-template-columns:clamp(54px,19cqw,76px) minmax(0,1fr);gap:clamp(9px,3.8cqw,18px)}
+    .compact .front{display:grid;align-items:center;grid-template-columns:clamp(43.2px,15.2cqw,60.8px) minmax(0,1fr);gap:clamp(9px,3.8cqw,18px)}
     .compact .front::before{content:'';position:absolute;inset:0;pointer-events:none;
       background:radial-gradient(ellipse 42% 140% at 11% 60%,var(--glow),transparent 82%)}
-    .compact .scene{height:clamp(66px,23cqw,88px);margin:0;overflow:visible}
+    .compact .scene{height:clamp(52.8px,18.4cqw,70.4px);margin:0;overflow:visible}
     .compact .scene{mask-image:none}
     .compact .floor,.compact .scene:before,.compact header,.compact .summary,
     .compact .stats,.compact .controls,.compact .progress{display:none}
@@ -650,7 +650,7 @@ function discover(h,c,force=false){
     .mini-open:active:not(:disabled){transform:none;background:var(--glow)}
     @container(max-width:325px){
       ha-card.compact{padding:9px 12px 9px 8px}
-      .compact .front{gap:9px;grid-template-columns:49px minmax(0,1fr)}
+      .compact .front{gap:9px;grid-template-columns:39.2px minmax(0,1fr)}
       .mini-info{column-gap:4px;row-gap:4px}
       .mini-metrics{gap:7px}.mini-name{font-size:13px}
       .mini-value{font-size:23px}.mini-line{margin-top:5px;height:5px}

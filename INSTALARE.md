@@ -1,20 +1,20 @@
-# Vantis Dishwasher Card • v0.5.1
+# Vantis Dishwasher Card • v0.5.2
 
 Cardul a fost dezvoltat pe o mașină de spălat vase Samsung cu LocalThings. Funcționează și cu alte mărci care expun entități și stări similare în Home Assistant. Comenzile disponibile depind de integrare.
 
 ![Temele Vantis, Classic și Noctis în mod complet și compact](themes.png)
 
-## Instalare prin HACS
+## Instalare din Home Assistant Marketplace
 
-1. Deschide **HACS** în Home Assistant și caută **Vantis Dishwasher Card**.
-2. Selectează cardul, apasă **Download** și reîncarcă pagina.
+1. În Home Assistant 2026.11 sau mai nou, deschide **Setări → Marketplace** ca administrator și caută **Vantis Dishwasher Card**.
+2. Selectează cardul, apasă **Instalează**, confirmă și reîncarcă pagina.
 3. Adaugă cardul în panoul de control și alege senzorul **Progress** care raportează etapa programului. Pentru procent, alege senzorul numeric la **Entități → Progres**.
 
-Dacă nu apare încă în căutare, deschide **HACS → ⋮ → Custom repositories**. Adaugă `https://github.com/andreidima11/vantis-dishwasher-card` la categoria **Dashboard**, apoi repetă pașii de mai sus.
+Pe versiunile Home Assistant anterioare versiunii 2026.11, caută cardul în HACS.
 
-## Actualizare prin HACS
+## Actualizare
 
-Dacă ai instalat deja cardul, deschide **Vantis Dishwasher Card** în HACS, instalează actualizarea și reîncarcă pagina. Configurația YAML rămâne valabilă. În Setări ar trebui să vezi v0.5.1.
+Deschide **Setări → Actualizări**, selectează **Vantis Dishwasher Card**, instalează actualizarea și reîncarcă pagina. Configurația YAML rămâne valabilă. În setările cardului ar trebui să vezi v0.5.2.
 
 Confirmările și mesajele de eroare nu mai afișează ID-uri de entități. Dacă ai mai multe mașini, confirmarea arată numele sau numărul mașinii selectate.
 
@@ -73,7 +73,7 @@ Cardul rămâne vizibil în pauză, la pornire amânată, cu ușa deschisă și 
 ## Instalare manuală
 
 1. Copiază doar fișierul JS din rădăcina proiectului în `/config/www/`. Dacă tocmai ai creat directorul www, repornește Home Assistant.
-2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.5.1` ca **Modul JavaScript**. Reîncarcă pagina.
+2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.5.2` ca **Modul JavaScript**. Reîncarcă pagina.
 3. Editează panoul și adaugă **Vantis Dishwasher Card**. La primul câmp alege **Progress**, senzorul care în captură arată „Washing”.
 4. În **Entități**, apasă **Completează de pe dispozitiv**. Verifică asocierile de aici și din **Diagnostic**. Dacă un câmp lipsește, alege manual entitatea aferentă. Cardul caută doar potriviri unice pe același dispozitiv.
 5. În **Aspect**, poți activa **Doar afișare** cât timp verifici datele. Pentru comenzi, dezactivează opțiunea după verificare. Schimbarea senzorului principal în editor șterge asocierile manuale ale profilului.
