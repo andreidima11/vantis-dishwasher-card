@@ -1,4 +1,4 @@
-/* Vantis Dishwasher Card v0.5.2
+/* Vantis Dishwasher Card v0.5.3
  * UI and editor adapted from Vantis Vacuum Card v1.0.1.
  * Copyright (c) 2026 andreidima11 | MIT
  * https://github.com/andreidima11/vantis-vacuum-card
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
 'use strict';
-const TYPE = 'vantis-dishwasher-card', VERSION='0.5.2';
+const TYPE = 'vantis-dishwasher-card', VERSION='0.5.3';
 if(customElements.get(TYPE))return;
   const themes = ['vantis', 'classic', 'noctis'];
   const sizes = ['small', 'medium', 'large'];
@@ -170,7 +170,10 @@ const norm = v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').to
 const valid = s=>s!=null && !['','unknown','unavailable','undefined','necunoscut','indisponibil'].includes(norm(s));
 const yes = s=>['on','true','1','active','run','running','connected','locked','ruleaza','conectat'].includes(norm(s));
 const doorCode=v=>/^(dooraopened|dooraopen|dooropened|dooropen)$/.test(norm(v));
-const noAlarm=v=>!valid(v)||['none','noalarm','noerror','normal','ok','clear','0','00','off','null','false'].includes(norm(v));
+// Samsung can report DishA_Enable in the alarm list during a normal cycle.
+// Match only the single notification so a combined alarm stays visible.
+const dishNotice=v=>/^DishA_Enable$/i.test(String(v??'').trim());
+const noAlarm=v=>!valid(v)||dishNotice(v)||['none','noalarm','noerror','normal','ok','clear','0','00','off','null','false'].includes(norm(v));
 // A binary_sensor with device_class lock reports ON when UNLOCKED.
 // Keep the usual "on = child lock engaged" for plain child-lock flags.
 const lockState=(v,deviceClass)=>{
@@ -301,6 +304,7 @@ const phases={off:'Powered off',idle:'Ready',wash:'Washing',rinse:'Rinsing',dry:
 Object.values(phases).forEach((v,i)=>RO[v]=['Oprită','Pregătită','Spălare','Clătire','Uscare','Pauză','Finalizat','Alarmă','Indisponibilă','Pornire amânată','Prespălare','În funcțiune','Evacuare'][i]);
 phases.door='Door open';
 RO['Door open']='Ușă deschisă';
+RO['Information']='Informare';
 Object.assign(RO,{
   'Controls are disabled in the editor.':'Comenzile sunt inactive în editor.',
   'Read-only mode is on.':'Este activat modul „Doar afișare”.',
@@ -898,7 +902,7 @@ class VantisDishwasherCard extends HTMLElement {
     front.classList.toggle('static',c.animations===false);
     q('h2').textContent=c.name||tr('Dishwasher');q('h2').hidden=c.show_title===false;
     let status=!c.entity?tr('Select the Progress sensor'):tr(phases[state]);
-    if(state==='error'&&valid(s.alarm_code)&&norm(s.alarm_code)!=='none')status+=' · '+s.alarm_code;
+    if(state==='error'&&!noAlarm(s.alarm_code))status+=' · '+s.alarm_code;
     if(c.stage_label&&state!=='door')status=c.stage_label+' · '+status;
     q('.status').textContent=status;
     q('.battery').hidden=!valid(s.smart_control)&&this.childLock!=='on';
@@ -1029,6 +1033,7 @@ class VantisDishwasherCard extends HTMLElement {
         let text=reading;
         if(valid(v)){
           if(k==='alarm_code'&&doorCode(v))text=t('Door open');
+          else if(k==='alarm_code'&&dishNotice(v))text=t('Information')+' · '+v;
           else if(k==='smart_control')text=t(remoteReady(v)?'Connected':'Disconnected');
           else if(k==='child_lock')text=t(this.childLock==='unknown'?'Unknown':this.childLock==='on'?'Locked':'Unlocked');
           else if(domain==='switch')text=t(yes(v)?'On':'Off');
