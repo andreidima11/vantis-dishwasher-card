@@ -1,4 +1,4 @@
-# Vantis Dishwasher Card • v0.5.2
+# Vantis Dishwasher Card • v0.5.3
 
 Cardul a fost dezvoltat pe o mașină de spălat vase Samsung cu LocalThings. Funcționează și cu alte mărci care expun entități și stări similare în Home Assistant. Comenzile disponibile depind de integrare.
 
@@ -14,7 +14,7 @@ Pe versiunile Home Assistant anterioare versiunii 2026.11, caută cardul în HAC
 
 ## Actualizare
 
-Deschide **Setări → Actualizări**, selectează **Vantis Dishwasher Card**, instalează actualizarea și reîncarcă pagina. Configurația YAML rămâne valabilă. În setările cardului ar trebui să vezi v0.5.2.
+Deschide **Setări → Actualizări**, selectează **Vantis Dishwasher Card**, instalează actualizarea și reîncarcă pagina. Configurația YAML rămâne valabilă. În setările cardului ar trebui să vezi v0.5.3.
 
 Confirmările și mesajele de eroare nu mai afișează ID-uri de entități. Dacă ai mai multe mașini, confirmarea arată numele sau numărul mașinii selectate.
 
@@ -47,7 +47,9 @@ Poți păstra configurația YAML existentă.
 
 <img src="door.png" width="260" alt="Modelul cu ușa deschisă">
 
-Codul `DoorA_Opened` de la senzorul **Alarm code** afișează „Ușă deschisă” în ambele moduri. La închiderea ușii, cardul revine la starea raportată de mașină. Reluarea programului nu se face automat din card. Celelalte coduri de alarmă rămân vizibile.
+Codul `DoorA_Opened` de la senzorul **Alarm code** afișează „Ușă deschisă” în ambele moduri. La închiderea ușii, cardul revine la starea raportată de mașină. Reluarea programului nu se face automat din card.
+
+Unele mașini Samsung raportează pentru scurt timp `DishA_Enable` în timpul unui program normal. Când apare doar acest cod, cardul continuă să afișeze etapa curentă, de exemplu **Prespălare**, în ambele moduri. Codul rămâne vizibil în **Setări → Diagnostic**. Celelalte alarme și erorile semnalate de senzorii de stare sau de etapă rămân vizibile.
 
 Dacă un buton este gri, deschide pe card **Setări → Diagnostic → Starea comenzilor**. Verifică entitatea asociată și motivul afișat. Pentru program, zonă și opțiuni, deschide **Setări → Comenzi**. Verifică și că ai ieșit din editor și că ai dezactivat **Aspect → Doar afișare**.
 
@@ -73,7 +75,7 @@ Cardul rămâne vizibil în pauză, la pornire amânată, cu ușa deschisă și 
 ## Instalare manuală
 
 1. Copiază doar fișierul JS din rădăcina proiectului în `/config/www/`. Dacă tocmai ai creat directorul www, repornește Home Assistant.
-2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.5.2` ca **Modul JavaScript**. Reîncarcă pagina.
+2. În **Setări → Panouri de control → ⋮ → Resurse**, adaugă `/local/vantis-dishwasher-card.js?v=0.5.3` ca **Modul JavaScript**. Reîncarcă pagina.
 3. Editează panoul și adaugă **Vantis Dishwasher Card**. La primul câmp alege **Progress**, senzorul care în captură arată „Washing”.
 4. În **Entități**, apasă **Completează de pe dispozitiv**. Verifică asocierile de aici și din **Diagnostic**. Dacă un câmp lipsește, alege manual entitatea aferentă. Cardul caută doar potriviri unice pe același dispozitiv.
 5. În **Aspect**, poți activa **Doar afișare** cât timp verifici datele. Pentru comenzi, dezactivează opțiunea după verificare. Schimbarea senzorului principal în editor șterge asocierile manuale ale profilului.
@@ -104,5 +106,3 @@ Restul cheilor sunt în exemplul complet din README. ID-urile de acolo sunt fict
 - Smart Control deconectat nu mai blochează alimentarea, opțiunile, pauza sau oprirea. Disponibilitatea fiecărei entități se verifică separat. Mașina sau integrarea poate refuza o comandă. De exemplu, unele programe pot fi schimbate doar înainte de pornire.
 - Pentru mai multe mașini, folosește **+ Adaugă** și alege senzorul fiecăreia. Glisează orizontal sau atinge numele pentru a schimba profilul.
 - Modelul arată interiorul în secțiune. Ușa coborâtă apare la un semnal explicit de ușă deschisă.
-
-
